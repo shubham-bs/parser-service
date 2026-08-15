@@ -10,9 +10,14 @@ import org.springframework.stereotype.Service;
 public class SmsConsumer {
 
     private final SmsParserService smsParserService;
+    private final ParsedExpenseProducer parsedExpenseProducer;
 
-    public SmsConsumer(SmsParserService smsParserService) {
+    public SmsConsumer(
+            SmsParserService smsParserService,
+            ParsedExpenseProducer parsedExpenseProducer) {
+
         this.smsParserService = smsParserService;
+        this.parsedExpenseProducer = parsedExpenseProducer;
     }
 
     @KafkaListener(
@@ -21,14 +26,10 @@ public class SmsConsumer {
     )
     public void consume(SmsEventDto event) {
 
-        ParsedExpenseDto parsed =
-                smsParserService.parse(event.getMessage());
+        ParsedExpenseDto parsed = smsParserService.parse(event.getMessage());
 
         parsed.setUserEmail(event.getUserEmail());
 
-        System.out.println("Parsed expense:");
-        System.out.println("Amount: " + parsed.getAmount());
-        System.out.println("Merchant: " + parsed.getMerchant());
-        System.out.println("Category: " + parsed.getCategory());
+        parsedExpenseProducer.publish(parsed);
     }
 }
