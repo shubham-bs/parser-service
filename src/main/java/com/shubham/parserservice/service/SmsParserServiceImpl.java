@@ -25,7 +25,8 @@ public class SmsParserServiceImpl implements SmsParserService {
         }
 
         Pattern merchantPattern = Pattern.compile(
-                "spent\\s+(?:₹|Rs\\.?|INR\\.?)?\\s?[\\d,]+(?:\\.\\d{1,2})?\\s+(?:at|on)\\s+([A-Za-z0-9&\\s]+?)(?:\\s+using|\\s+via|\\s+with|\\s+on|\\.)",
+                "spent\\s+(?:₹|Rs\\.?|INR\\.?)?\\s?[\\d,]+(?:\\.\\d{1,2})?\\s+" +
+                        "(?:at|on)\\s+([A-Za-z0-9&\\s]+?)(?:\\s+using|\\s+via|\\s+with|\\s+on|\\.)",
                 Pattern.CASE_INSENSITIVE
         );
 
