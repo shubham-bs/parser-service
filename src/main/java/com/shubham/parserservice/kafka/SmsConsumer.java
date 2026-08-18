@@ -2,21 +2,21 @@ package com.shubham.parserservice.kafka;
 
 import com.shubham.parserservice.dto.ParsedExpenseDto;
 import com.shubham.parserservice.dto.SmsEventDto;
-import com.shubham.parserservice.service.SmsParserService;
+import com.shubham.parserservice.service.AiSmsParserService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 @Service
 public class SmsConsumer {
 
-    private final SmsParserService smsParserService;
+    private final AiSmsParserService aiSmsParserService;
     private final ParsedExpenseProducer parsedExpenseProducer;
 
     public SmsConsumer(
-            SmsParserService smsParserService,
+            AiSmsParserService aiSmsParserService,
             ParsedExpenseProducer parsedExpenseProducer) {
 
-        this.smsParserService = smsParserService;
+        this.aiSmsParserService = aiSmsParserService;
         this.parsedExpenseProducer = parsedExpenseProducer;
     }
 
@@ -26,9 +26,11 @@ public class SmsConsumer {
     )
     public void consume(SmsEventDto event) {
 
-        ParsedExpenseDto parsed = smsParserService.parse(event.getMessage());
+        ParsedExpenseDto parsed = aiSmsParserService.parse(event);
 
-        parsed.setUserEmail(event.getUserEmail());
+        if (parsed == null) {
+            return;
+        }
 
         parsedExpenseProducer.publish(parsed);
     }
